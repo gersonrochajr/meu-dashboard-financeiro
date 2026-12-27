@@ -1,26 +1,21 @@
-const CACHE_NAME = 'financas-a-dois-v2';
-const urlsToCache = [
-    './',
-    './index.html',
-    './manifest.json'
-];
-
-self.addEventListener('install', event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-    );
-});
-
-self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-        )
-    );
-});
-
-self.addEventListener('fetch', event => {
-    event.respondWith(
-        caches.match(event.request).then(response => response || fetch(event.request))
-    );
-});
+{
+    "name": "Finanças a Dois",
+    "short_name": "Finanças",
+    "description": "Painel financeiro interativo para casais e controle mensal.",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#f1f5f9",
+    "theme_color": "#10B981",
+    "icons": [
+        {
+            "src": "https://placehold.co/192x192/10B981/ffffff/png?text=F",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "https://placehold.co/512x512/10B981/ffffff/png?text=F",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
