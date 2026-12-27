@@ -10,13 +10,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
         input[type="number"] { -moz-appearance: textfield; }
         input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; }
         .editable-input {
-            padding: 6px 8px;
-            border-radius: 6px;
+            padding: 8px 10px;
+            border-radius: 8px;
             border: 1px solid #d1d5db;
             background-color: #f9fafb;
             transition: border-color 0.2s;
@@ -25,12 +26,6 @@
             outline: none;
             border-color: #10B981;
             background-color: #ffffff;
-        }
-        @media (max-width: 768px) {
-            .desktop-table { display: none; }
-        }
-        @media (min-width: 769px) {
-            .mobile-table { display: none; }
         }
     </style>
 </head>
@@ -46,51 +41,317 @@
 
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <input type="month" id="mes-seletor" class="editable-input font-semibold text-sm text-slate-700">
-                <button onclick="abrirConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-lg text-sm font-semibold">⚙️ Config</button>
-                <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">Excel</button>
-                <button onclick="exportarPDF()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">PDF</button>
-                <button onclick="exportarBackup()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-semibold">Backup</button>
-                <label class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer">
-                    Restaurar
-                    <input type="file" id="importar-backup" accept=".json" class="hidden" onchange="importarBackup(event)">
-                </label>
+                <button onclick="alert('Em breve!')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-lg text-sm font-semibold">⚙️ Config</button>
+                <button onclick="alert('Em breve!')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">Excel</button>
+                <button onclick="alert('Em breve!')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">PDF</button>
+                <button onclick="alert('Em breve!')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-semibold">Backup</button>
             </div>
         </div>
 
         <!-- Barra de Progresso de Pagamentos -->
         <div class="my-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="flex justify-between items-center text-sm mb-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 text-sm mb-2">
                 <span class="font-semibold text-slate-700">Progresso de Contas Pagas no Mês</span>
-                <span id="progresso-texto" class="font-bold text-emerald-600">0% pago • Falta R$ 0,00</span>
+                <span id="progresso-texto" class="font-bold text-emerald-600">Pago R$ 0,00 de R$ 0,00 • Falta R$ 0,00</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
                 <div id="progresso-barra" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
 
-        <!-- Cards de Resumo -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        <!-- Cards de Resumo (com títulos editáveis) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
             <div class="bg-emerald-500 text-white p-4 rounded-xl shadow flex flex-col justify-center items-center text-center">
-                <p class="text-xs uppercase tracking-wider opacity-90">Minha Renda Mensal</p>
+                <input type="text" id="titulo-card-renda" value="Minha Renda Mensal" class="card-title-edit text-xs uppercase tracking-wider bg-transparent border-b border-transparent hover:border-white/50 focus:border-white focus:outline-none text-center w-full font-semibold">
                 <div class="flex items-center mt-1">
                     <span class="mr-1 font-bold">R$</span>
-                    <input type="number" step="0.01" id="renda-mensal-input" value="0" class="w-32 p-1.5 bg-emerald-600 text-white rounded-md font-bold text-center border border-emerald-400 focus:outline-none">
+                    <input type="number" step="0.01" id="renda-mensal-input" value="0.00" class="w-32 p-1.5 bg-emerald-600 text-white rounded-md font-bold text-center border border-emerald-400 focus:outline-none">
                 </div>
             </div>
+
             <div class="bg-blue-500 text-white p-4 rounded-xl shadow flex flex-col justify-center items-center text-center">
-                <p class="text-xs uppercase tracking-wider opacity-90">Parte de <span id="label-parceiro-card">Parceiro(a)</span> (<span id="label-pct-parceiro">50</span>%)</p>
+                <input type="text" id="titulo-card-parceiro" value="Parte da Marcelle (50% Casa)" class="card-title-edit text-xs uppercase tracking-wider bg-transparent border-b border-transparent hover:border-white/50 focus:border-white focus:outline-none text-center w-full font-semibold">
                 <p id="contribuicao-parceiro-output" class="text-2xl font-bold mt-1">R$ 0,00</p>
             </div>
+
             <div class="bg-purple-600 text-white p-4 rounded-xl shadow flex flex-col justify-center items-center text-center">
-                <p class="text-xs uppercase tracking-wider opacity-90">Meus Gastos no Mês</p>
+                <input type="text" id="titulo-card-meus-gastos" value="Meus Gastos no Mês" class="card-title-edit text-xs uppercase tracking-wider bg-transparent border-b border-transparent hover:border-white/50 focus:border-white focus:outline-none text-center w-full font-semibold">
                 <p id="total-meus-gastos" class="text-2xl font-bold mt-1">R$ 0,00</p>
             </div>
+
             <div class="bg-indigo-600 text-white p-4 rounded-xl shadow flex flex-col justify-center items-center text-center">
-                <p class="text-xs uppercase tracking-wider opacity-90">Total Geral do Casal</p>
+                <input type="text" id="titulo-card-casal" value="Total Geral do Casal" class="card-title-edit text-xs uppercase tracking-wider bg-transparent border-b border-transparent hover:border-white/50 focus:border-white focus:outline-none text-center w-full font-semibold">
                 <p id="total-casal" class="text-2xl font-bold mt-1">R$ 0,00</p>
             </div>
+
             <div id="card-sobra" class="bg-teal-600 text-white p-4 rounded-xl shadow flex flex-col justify-center items-center text-center">
-                <p class="text-xs uppercase tracking-wider opacity-90">Minha Sobra Mensal</p>
+                <input type="text" id="titulo-card-sobra" value="Minha Sobra Mensal" class="card-title-edit text-xs uppercase tracking-wider bg-transparent border-b border-transparent hover:border-white/50 focus:border-white focus:outline-none text-center w-full font-semibold">
                 <p id="sobra-mensal" class="text-2xl font-bold mt-1">R$ 0,00</p>
             </div>
-            <div class="bg-amber-5
+
+            <div class="bg-amber-500 text-white p-4 rounded-xl shadow flex flex-col justify-center items-center text-center">
+                <input type="text" id="titulo-card-balanco" value="Balanço Final (Casa 100%)" class="card-title-edit text-xs uppercase tracking-wider bg-transparent border-b border-transparent hover:border-white/50 focus:border-white focus:outline-none text-center w-full font-semibold">
+                <p id="balanco-final" class="text-2xl font-bold mt-1">R$ 0,00</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário de Nova Conta -->
+    <div class="container mx-auto mt-6 p-6 bg-white rounded-2xl shadow-lg w-full max-w-6xl border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Adicionar Nova Conta</h2>
+        <form onsubmit="adicionarConta(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input type="text" id="nome-conta" placeholder="Descrição (ex: Luz, Celular Claro)" required class="editable-input">
+            <input type="number" step="0.01" id="valor-conta" placeholder="R$ 0,00" required class="editable-input">
+            <select id="tipo-conta" class="editable-input font-medium text-slate-700">
+                <option value="casa">🏠 Conta da Casa (50/50)</option>
+                <option value="pessoal">👤 Gasto Pessoal (100% Meu)</option>
+            </select>
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                + Adicionar Conta
+            </button>
+        </form>
+    </div>
+
+    <!-- Gráfico de Pizza + Lista de Contas -->
+    <div class="container mx-auto mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+        
+        <!-- Lista de Contas Cadastradas -->
+        <div class="lg:col-span-2 p-6 bg-white rounded-2xl shadow-lg border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Contas Cadastradas</h2>
+            <div id="tabela-contas" class="divide-y divide-slate-100">
+                <!-- As contas salvas aparecerão aqui -->
+            </div>
+        </div>
+
+        <!-- Gráfico de Pizza -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-slate-200 flex flex-col items-center justify-center">
+            <h2 class="text-lg font-bold text-slate-800 mb-4 w-full text-left">Distribuição dos Gastos</h2>
+            <div class="relative w-full h-64 flex items-center justify-center">
+                <canvas id="grafico-pizza"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const supabaseUrl = "https://mojdiaadwjopfofmcdlp.supabase.co";
+        const supabaseKey = "sb_publishable_BMDS9EQEk59_5n_5ZqPYGQ_wXMjqFil";
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        let contasAtuais = [];
+        let graficoPizza = null;
+
+        // Carrega renda e títulos editados salvos no navegador
+        const rendaInput = document.getElementById('renda-mensal-input');
+        const rendaSalva = localStorage.getItem('financas_renda_mensal');
+        if (rendaSalva !== null) rendaInput.value = rendaSalva;
+
+        rendaInput.addEventListener('input', () => {
+            localStorage.setItem('financas_renda_mensal', rendaInput.value);
+            calcularResumo();
+        });
+
+        document.querySelectorAll('.card-title-edit').forEach(input => {
+            const salvo = localStorage.getItem('financas_titulo_' + input.id);
+            if (salvo) input.value = salvo;
+            input.addEventListener('input', () => {
+                localStorage.setItem('financas_titulo_' + input.id, input.value);
+            });
+        });
+
+        function formatarMoeda(valor) {
+            return `R$ ${valor.toFixed(2).replace('.', ',')}`;
+        }
+
+        async function carregarContas() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('contaspessoais')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    console.error('Erro ao buscar contas:', error.message);
+                    return;
+                }
+
+                contasAtuais = data || [];
+                const container = document.getElementById('tabela-contas');
+                container.innerHTML = '';
+
+                if (contasAtuais.length > 0) {
+                    contasAtuais.forEach(conta => {
+                        const isPessoal = conta.tipo_conta === 'pessoal';
+                        const badge = isPessoal
+                            ? '<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">👤 Pessoal (100%)</span>'
+                            : '<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">🏠 Casa (50/50)</span>';
+
+                        const divConta = document.createElement('div');
+                        divConta.className = "py-3 flex flex-wrap justify-between items-center gap-3";
+                        divConta.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" ${conta.pago ? 'checked' : ''} onchange="alternarPago(${conta.id}, this.checked)" class="w-5 h-5 accent-emerald-600 cursor-pointer">
+                                <div>
+                                    <p class="font-medium ${conta.pago ? 'line-through text-slate-400' : 'text-slate-800'}">${conta.nome_conta || 'Conta sem nome'}</p>
+                                    <div class="mt-0.5">${badge}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="font-bold ${conta.pago ? 'text-emerald-600' : 'text-slate-700'}">${formatarMoeda(parseFloat(conta.valor_conta) || 0)}</span>
+                                <button onclick="apagarConta(${conta.id})" class="text-red-600 hover:text-red-800 font-bold px-2.5 py-1 text-sm bg-red-50 rounded">Excluir</button>
+                            </div>
+                        `;
+                        container.appendChild(divConta);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-sm text-slate-500 py-4 text-center">Nenhuma conta cadastrada ainda.</p>';
+                }
+
+                calcularResumo();
+            } catch (err) {
+                console.error('Erro inesperado:', err);
+            }
+        }
+
+        function calcularResumo() {
+            const rendaMensal = parseFloat(rendaInput.value) || 0;
+
+            let totalCasa = 0;
+            let totalPessoal = 0;
+            let totalPago = 0;
+
+            contasAtuais.forEach(item => {
+                const valor = parseFloat(item.valor_conta) || 0;
+                if (item.tipo_conta === 'pessoal') {
+                    totalPessoal += valor;
+                } else {
+                    totalCasa += valor;
+                }
+                if (item.pago) {
+                    totalPago += valor;
+                }
+            });
+
+            const totalGeral = totalCasa + totalPessoal;
+            const parteParceiro = totalCasa * 0.5;
+            const meusGastos = (totalCasa * 0.5) + totalPessoal;
+            const sobraMensal = rendaMensal - meusGastos;
+
+            // Atualiza os Cards
+            document.getElementById('contribuicao-parceiro-output').innerText = formatarMoeda(parteParceiro);
+            document.getElementById('total-meus-gastos').innerText = formatarMoeda(meusGastos);
+            document.getElementById('total-casal').innerText = formatarMoeda(totalCasa);
+            document.getElementById('sobra-mensal').innerText = formatarMoeda(sobraMensal);
+            document.getElementById('balanco-final').innerText = formatarMoeda(totalCasa);
+
+            // Atualiza Barra de Progresso de Contas Pagas (em reais)
+            const percentual = totalGeral > 0 ? (totalPago / totalGeral) * 100 : 0;
+            const faltaPagar = Math.max(totalGeral - totalPago, 0);
+
+            document.getElementById('progresso-barra').style.width = `${percentual.toFixed(0)}%`;
+            document.getElementById('progresso-texto').innerText = `Pago ${formatarMoeda(totalPago)} de ${formatarMoeda(totalGeral)} • Falta ${formatarMoeda(faltaPagar)}`;
+
+            // Atualiza o Gráfico de Pizza
+            atualizarGrafico(totalCasa, totalPessoal);
+        }
+
+        function atualizarGrafico(totalCasa, totalPessoal) {
+            const ctx = document.getElementById('grafico-pizza').getContext('2d');
+
+            if (graficoPizza) {
+                graficoPizza.data.datasets[0].data = [totalCasa, totalPessoal];
+                graficoPizza.update();
+                return;
+            }
+
+            graficoPizza = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Contas da Casa', 'Gastos Pessoais'],
+                    datasets: [{
+                        data: [totalCasa, totalPessoal],
+                        backgroundColor: ['#3b82f6', '#9333ea'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        async function adicionarConta(event) {
+            event.preventDefault();
+
+            const nome = document.getElementById('nome-conta').value;
+            const valor = parseFloat(document.getElementById('valor-conta').value);
+            const tipo = document.getElementById('tipo-conta').value;
+
+            try {
+                const { error } = await supabaseClient
+                    .from('contaspessoais')
+                    .insert([{ nome_conta: nome, valor_conta: valor, tipo_conta: tipo, pago: false }]);
+
+                if (error) {
+                    console.error('Erro ao salvar conta:', error.message);
+                    alert('Erro ao salvar: ' + error.message);
+                    return;
+                }
+
+                document.getElementById('nome-conta').value = '';
+                document.getElementById('valor-conta').value = '';
+                carregarContas();
+            } catch (err) {
+                console.error('Erro inesperado ao salvar:', err);
+            }
+        }
+
+        async function alternarPago(id, pago) {
+            try {
+                const { error } = await supabaseClient
+                    .from('contaspessoais')
+                    .update({ pago: pago })
+                    .eq('id', id);
+
+                if (error) {
+                    console.error('Erro ao atualizar status:', error.message);
+                    alert('Erro ao marcar como pago: ' + error.message);
+                    return;
+                }
+
+                carregarContas();
+            } catch (err) {
+                console.error('Erro inesperado ao atualizar:', err);
+            }
+        }
+
+        async function apagarConta(id) {
+            try {
+                const { error } = await supabaseClient
+                    .from('contaspessoais')
+                    .delete()
+                    .eq('id', id);
+
+                if (error) {
+                    console.error('Erro ao apagar conta:', error.message);
+                    alert('Erro ao apagar: ' + error.message);
+                    return;
+                }
+
+                carregarContas();
+            } catch (err) {
+                console.error('Erro inesperado ao apagar:', err);
+            }
+        }
+
+        carregarContas();
+    </script>
+</body>
+</html>
