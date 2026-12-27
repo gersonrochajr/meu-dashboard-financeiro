@@ -1,7 +1,8 @@
-const CACHE_NAME = 'financas-a-dois-v3';
+const CACHE_NAME = 'financas-a-dois-v4';
 const urlsToCache = [
     './',
     './index.html',
+    './script.js',
     './manifest.json'
 ];
 
